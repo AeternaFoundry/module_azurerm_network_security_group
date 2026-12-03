@@ -77,10 +77,34 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.network_security_groups : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.network_security_groups : (
         v.security_rule == null || alltrue([for item in v.security_rule : (item.description == null || (length(item.description) >= 0 && length(item.description) <= 140))])
       )
     ])
     error_message = "must be between 0 and 140 characters"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.network_security_groups : (
+        v.security_rule == null || alltrue([for item in v.security_rule : (item.protocol == null || (contains(["Ah", "*", "Esp", "Icmp", "Tcp", "Udp"], item.protocol)))])
+      )
+    ])
+    error_message = "must be one of: Ah, *, Esp, Icmp, Tcp, Udp"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.network_security_groups : (
+        v.security_rule == null || alltrue([for item in v.security_rule : (item.access == null || (contains(["Allow", "Deny"], item.access)))])
+      )
+    ])
+    error_message = "must be one of: Allow, Deny"
   }
   validation {
     condition = alltrue([
@@ -93,11 +117,19 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.network_security_groups : (
+        v.security_rule == null || alltrue([for item in v.security_rule : (item.direction == null || (contains(["Inbound", "Outbound"], item.direction)))])
+      )
+    ])
+    error_message = "must be one of: Inbound, Outbound"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.network_security_groups : (
         v.tags == null || (length(v.tags) <= 50)
       )
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 8 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
