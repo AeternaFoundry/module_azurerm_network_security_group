@@ -27,5 +27,15 @@ resource "azurerm_network_security_group" "network_security_groups" {
       source_port_ranges                         = security_rule.value.source_port_ranges
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
