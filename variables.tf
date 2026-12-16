@@ -64,6 +64,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.network_security_groups : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.network_security_groups : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -107,7 +115,7 @@ EOT
         v.security_rule == null || alltrue([for item in v.security_rule : (item.protocol == null || (contains(["Ah", "*", "Esp", "Icmp", "Tcp", "Udp"], item.protocol)))])
       )
     ])
-    error_message = "must be one of: Ah, *, Esp, Icmp, Tcp, Udp"
+    error_message = "must be one of: \"Ah\", \"*\", \"Esp\", \"Icmp\", \"Tcp\", \"Udp\""
   }
   validation {
     condition = alltrue([
@@ -115,7 +123,7 @@ EOT
         v.security_rule == null || alltrue([for item in v.security_rule : (item.access == null || (contains(["Allow", "Deny"], item.access)))])
       )
     ])
-    error_message = "must be one of: Allow, Deny"
+    error_message = "must be one of: \"Allow\", \"Deny\""
   }
   validation {
     condition = alltrue([
@@ -131,7 +139,7 @@ EOT
         v.security_rule == null || alltrue([for item in v.security_rule : (item.direction == null || (contains(["Inbound", "Outbound"], item.direction)))])
       )
     ])
-    error_message = "must be one of: Inbound, Outbound"
+    error_message = "must be one of: \"Inbound\", \"Outbound\""
   }
   validation {
     condition = alltrue([
@@ -141,6 +149,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
